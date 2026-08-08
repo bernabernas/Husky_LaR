@@ -1,0 +1,21 @@
+# Raw sensor data - large binary recordings, don't belong in git
+*.bag
+*.mcap
+*.csv
+*.tar.xz
+
+# Generated analysis outputs - regenerate with analysis/demo.py
+*.png
+*.jpg
+
+# Python
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# Jupyter/conda
+.ipynb_checkpoints
+*.egg-info/
+
+# macOS
+.DS_Store
