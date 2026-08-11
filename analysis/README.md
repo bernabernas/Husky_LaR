@@ -80,6 +80,29 @@ conda activate husky_bag
 - **`trajectory_2024-08-22.png`** — output of `demo.py`: the robot's path
   (x/y position over time) during that run, from the filtered odometry.
 
+- **`sync_mocap_odom.py`** — aligns the OptiTrack mocap pose (ground truth)
+  with `/odometry/filtered` for all three ROS1 runs and measures drift. Mocap
+  lives in the OptiTrack "world" frame and odometry lives in the "odom" frame
+  (which `robot_localization` always resets to the origin at the start of a
+  run), so the script rigidly aligns mocap's first pose onto odometry's first
+  pose before comparing — otherwise the two trajectories aren't even in the
+  same coordinate frame. It interpolates mocap (higher rate) onto the
+  odometry timestamps (linear for position, slerp for orientation), then
+  computes position/heading error per timestamp. Outputs, per run, an overlay
+  trajectory + error-over-time plot (`mocap_vs_odom_<run>.png`) and a summary
+  table (`mocap_vs_odom_summary.csv`).
+
+  **Results:** odometry tracks mocap well on 2024-08-22 (mean error 0.19 m,
+  RMSE 0.21 m over a 70 s run) and reasonably on 2024-08-23 (mean 0.46 m,
+  RMSE 0.52 m over 78 s, `Husky2` rigid body). The 2024-08-19 run is a clear
+  outlier: error grows unbounded to ~26 m and heading error swings past 90°,
+  while mocap shows the robot looped tightly in a ~2×2 m area the whole time
+  — i.e. the wheels were turning (and odometry integrating that as motion)
+  without the robot actually translating that much, consistent with wheel
+  slip or the robot being partially stuck/lifted during that recording.
+  Worth checking notes from that session if you want to know what was
+  physically happening.
+
 To re-run the demo:
 
 ```bash
@@ -104,9 +127,6 @@ python3 demo.py
   `.bag`/`mcap` files directly and let you scrub through time watching the
   point cloud, camera feed, and trajectory together. No extra setup beyond
   installing the app.
-- **Combine sensor streams** — e.g. align the mocap "ground truth" pose with
-  the filtered odometry estimate to measure how accurate the robot's
-  self-localization is.
 - **Export more topics to CSV** — only a few topics were pre-exported; the
   `topic_to_dataframe()` helper can pull out anything else you need (e.g.
   camera info, GPS fixes, tf transforms).
