@@ -103,6 +103,20 @@ conda activate husky_bag
   Worth checking notes from that session if you want to know what was
   physically happening.
 
+- **`lidar_map.py`** — builds a top-down LiDAR floor-plan map per run by
+  transforming every `/velodyne_points` scan into the mocap "world" frame
+  (using the mocap pose interpolated to each scan's timestamp) and
+  accumulating all points into a 2D log-scaled hit-count histogram. Unlike
+  `sync_mocap_odom.py`, this maps straight onto mocap's own frame - no
+  odometry involved at all - so it produces a clean map even for the
+  2024-08-19 run despite that run's odometry diverging badly. It assumes the
+  Velodyne sensor frame is coincident with the mocap-tracked body frame (no
+  `/tf` was recorded to get the real extrinsic), which shows up as a
+  constant few-cm blur rather than drift. Outputs `lidar_map_<run>.png` per
+  run - walls and furniture show up as sharp bright edges; the small white
+  gap around the robot path is the near-field cutoff (points closer than
+  0.3 m are dropped as robot self-hits).
+
 To re-run the demo:
 
 ```bash
@@ -130,8 +144,14 @@ python3 demo.py
 - **Export more topics to CSV** — only a few topics were pre-exported; the
   `topic_to_dataframe()` helper can pull out anything else you need (e.g.
   camera info, GPS fixes, tf transforms).
-- **Point cloud analysis** — stack multiple LiDAR frames over time (e.g. to
-  build a simple map of the room) using `pointcloud2_to_array()` in a loop.
+- **Investigate the 2024-08-19 odometry anomaly** — position error there
+  grows unbounded to ~26 m while mocap shows the robot barely translating,
+  consistent with wheel slip or the robot being stuck/lifted. Worth
+  cross-checking `/husky_velocity_controller/odom` (raw wheel odometry,
+  pre-EKF) or IMU angular velocity against commanded velocity for that run.
+- **3D (not just top-down) mapping** — `lidar_map.py` currently histograms
+  x/y only; extending to a voxel grid or coloring by z would show vertical
+  structure (tables, shelves) instead of flattening everything to 2D.
 - **Housekeeping** — now that `husky_run_0.mcap` is fixed and verified, the
   931 MB `husky_run.tar.xz` archive is redundant (it's just the same data,
   compressed). You could delete it to reclaim space, but there's no rush

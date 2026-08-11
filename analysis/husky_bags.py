@@ -93,6 +93,43 @@ def pointcloud2_to_array(msg) -> np.ndarray:
     return np.frombuffer(msg.data, dtype=struct_dtype, count=n_points)
 
 
+def load_mocap_pose_csv(path: Path) -> pd.DataFrame:
+    """Load a geometry_msgs/PoseStamped CSV export (e.g. NatNet mocap pose)
+    into a tidy DataFrame with `t` (float seconds) + position/orientation
+    columns. The raw CSV header has colliding names (x/y/z appear twice, for
+    position then orientation), so columns are picked by position."""
+    raw = pd.read_csv(path)
+    df = pd.DataFrame({
+        "t": raw["secs"] + raw["nsecs"] * 1e-9,
+        "position_x": raw.iloc[:, 9],
+        "position_y": raw.iloc[:, 10],
+        "position_z": raw.iloc[:, 11],
+        "orientation_x": raw.iloc[:, 13],
+        "orientation_y": raw.iloc[:, 14],
+        "orientation_z": raw.iloc[:, 15],
+        "orientation_w": raw.iloc[:, 16],
+    })
+    return df.sort_values("t").reset_index(drop=True)
+
+
+def load_odometry_csv(path: Path) -> pd.DataFrame:
+    """Load a nav_msgs/Odometry CSV export (e.g. /odometry/filtered) into
+    the same tidy shape as load_mocap_pose_csv (position picked by column
+    index for the same reason)."""
+    raw = pd.read_csv(path)
+    df = pd.DataFrame({
+        "t": raw["secs"] + raw["nsecs"] * 1e-9,
+        "position_x": raw.iloc[:, 11],
+        "position_y": raw.iloc[:, 12],
+        "position_z": raw.iloc[:, 13],
+        "orientation_x": raw.iloc[:, 15],
+        "orientation_y": raw.iloc[:, 16],
+        "orientation_z": raw.iloc[:, 17],
+        "orientation_w": raw.iloc[:, 18],
+    })
+    return df.sort_values("t").reset_index(drop=True)
+
+
 def first_message(bag_path: Path, topic: str):
     """Grab just the first deserialized message on a topic (e.g. to peek
     at a single PointCloud2/Image frame without loading the whole topic)."""

@@ -37,6 +37,8 @@ import numpy as np
 import pandas as pd
 from scipy.spatial.transform import Rotation, Slerp
 
+from husky_bags import load_mocap_pose_csv, load_odometry_csv
+
 ROOT = Path(__file__).resolve().parent.parent  # .../Husky_LaR
 
 # (run folder, mocap rigid-body name) - the OptiTrack rigid body was renamed
@@ -46,14 +48,6 @@ RUNS = [
     ("2024-08-22-14-21-19", "Husky"),
     ("2024-08-23-11-45-39", "Husky2"),
 ]
-
-
-def load_pose_csv(path: Path) -> pd.DataFrame:
-    """Load a pose/odometry CSV exported from a ROS bag into a DataFrame with
-    a `t` column (float seconds) and position/orientation columns."""
-    df = pd.read_csv(path)
-    df["t"] = df["secs"] + df["nsecs"] * 1e-9
-    return df.sort_values("t").reset_index(drop=True)
 
 
 def rigid_align(mocap_xyz: np.ndarray, mocap_quat: np.ndarray,
@@ -94,35 +88,8 @@ def process_run(run_dir: str, rigid_body: str) -> dict:
     mocap_path = base / f"_slash_natnet_ros_slash_{rigid_body}_slash_pose.csv"
     odom_path = base / "_slash_odometry_slash_filtered.csv"
 
-    mocap_raw = load_pose_csv(mocap_path)
-    odom_raw = load_pose_csv(odom_path)
-
-    # pandas read the doubled "pose"/"position"/"orientation" header groups as
-    # position.1/position.2-style or plain x/y/z depending on the file; the
-    # mocap CSV has single position/orientation blocks so columns are just
-    # x, y, z (position) then x, y, z, w (orientation), both literally named
-    # "x","y","z" twice - disambiguate by column position instead of name.
-    mocap = pd.DataFrame({
-        "t": mocap_raw["t"],
-        "position_x": mocap_raw.iloc[:, 9],
-        "position_y": mocap_raw.iloc[:, 10],
-        "position_z": mocap_raw.iloc[:, 11],
-        "orientation_x": mocap_raw.iloc[:, 13],
-        "orientation_y": mocap_raw.iloc[:, 14],
-        "orientation_z": mocap_raw.iloc[:, 15],
-        "orientation_w": mocap_raw.iloc[:, 16],
-    })
-
-    odom = pd.DataFrame({
-        "t": odom_raw["t"],
-        "position_x": odom_raw.iloc[:, 11],
-        "position_y": odom_raw.iloc[:, 12],
-        "position_z": odom_raw.iloc[:, 13],
-        "orientation_x": odom_raw.iloc[:, 15],
-        "orientation_y": odom_raw.iloc[:, 16],
-        "orientation_z": odom_raw.iloc[:, 17],
-        "orientation_w": odom_raw.iloc[:, 18],
-    })
+    mocap = load_mocap_pose_csv(mocap_path)
+    odom = load_odometry_csv(odom_path)
 
     odom_t_all = odom["t"].to_numpy()
     odom_t, mocap_xyz, mocap_quat, in_range = interpolate_mocap_to_odom_times(mocap, odom_t_all)
