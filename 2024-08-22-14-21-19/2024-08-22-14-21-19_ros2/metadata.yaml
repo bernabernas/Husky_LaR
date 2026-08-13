@@ -1,0 +1,50 @@
+rosbag2_bagfile_information:
+  compression_format: ''
+  compression_mode: ''
+  custom_data: null
+  duration:
+    nanoseconds: 70419734657
+  files:
+  - duration:
+      nanoseconds: 70419734657
+    message_count: 11967
+    path: 2024-08-22-14-21-19_ros2.mcap
+    starting_time:
+      nanoseconds_since_epoch: 1724347279609541337
+  message_count: 11967
+  relative_file_paths:
+  - 2024-08-22-14-21-19_ros2.mcap
+  ros_distro: rosbags
+  starting_time:
+    nanoseconds_since_epoch: 1724347279609541337
+  storage_identifier: mcap
+  topics_with_message_count:
+  - message_count: 7044
+    topic_metadata:
+      name: /natnet_ros/Husky/pose
+      offered_qos_profiles: ''
+      serialization_format: cdr
+      type: geometry_msgs/msg/PoseStamped
+      type_description_hash:
+  - message_count: 3521
+    topic_metadata:
+      name: /odometry/filtered
+      offered_qos_profiles: ''
+      serialization_format: cdr
+      type: nav_msgs/msg/Odometry
+      type_description_hash:
+  - message_count: 698
+    topic_metadata:
+      name: /velodyne_points
+      offered_qos_profiles: ''
+      serialization_format: cdr
+      type: sensor_msgs/msg/PointCloud2
+      type_description_hash:
+  - message_count: 704
+    topic_metadata:
+      name: /husky_velocity_controller/odom
+      offered_qos_profiles: ''
+      serialization_format: cdr
+      type: nav_msgs/msg/Odometry
+      type_description_hash:
+  version: 9

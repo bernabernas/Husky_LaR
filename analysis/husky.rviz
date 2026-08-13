@@ -1,0 +1,35 @@
+Panels:
+  - Class: rviz_common/Displays
+    Name: Displays
+Visualization Manager:
+  Class: ""
+  Displays:
+    - Alpha: 0.5
+      Class: rviz_default_plugins/Grid
+      Name: Grid
+      Enabled: true
+    - Class: rviz_default_plugins/PointCloud2
+      Enabled: true
+      Name: VelodynePoints
+      Topic:
+        Value: /velodyne_points
+      Style: Points
+      Size (Pixels): 2
+      Color Transformer: AxisColor
+      Axis: Z
+      Use Fixed Frame: true
+      Value: true
+  Global Options:
+    Fixed Frame: velodyne
+    Background Color: 30; 30; 30
+  Views:
+    Current:
+      Class: rviz_default_plugins/Orbit
+      Distance: 20
+      Name: Current View
+  Value: true
+Window Geometry:
+  Height: 1000
+  Width: 1600
+  X: 0
+  Y: 0
