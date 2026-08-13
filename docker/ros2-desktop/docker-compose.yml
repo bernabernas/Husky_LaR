@@ -1,0 +1,24 @@
+services:
+  ros2-desktop:
+    build: .
+    image: husky-lar/ros2-desktop-vnc:humble
+    container_name: husky_ros2
+    # Jammy-based image requirement (see image's own README); without this it
+    # fails to launch on Docker/Colima.
+    security_opt:
+      - seccomp:unconfined
+    # Qt/browser rendering inside the desktop needs more than the 64m default.
+    shm_size: "1gb"
+    ports:
+      # noVNC web desktop -> http://localhost:6080/vnc.html
+      - "6080:80"
+    volumes:
+      - "/Volumes/BERNA DRIVE/Husky_LaR:/home/ubuntu/husky_lar"
+    environment:
+      # Forces the simple non-JIT software rasterizer. Needed on Apple Silicon
+      # Macs where Colima's VM runs as emulated x86_64: the default llvmpipe
+      # JIT renderer crashes with "LLVM ERROR: 64-bit code requested on a
+      # subtarget that doesn't support it". Slower, but rviz2/gzclient/rqt
+      # actually render with it.
+      - GALLIUM_DRIVER=softpipe
+      - LIBGL_ALWAYS_SOFTWARE=1
